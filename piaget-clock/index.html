@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PIAGET 시계</title>
+<meta name="description" content="터콰이즈 다이얼 실시간 시계">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PIAGET 시계">
+<meta property="og:description" content="터콰이즈 다이얼 실시간 시계">
+<meta property="og:url" content="https://diastar99.github.io/piaget-clock/">
+<meta property="og:image" content="https://diastar99.github.io/piaget-clock/watch-bg.png">
+<meta property="og:image:width" content="890">
+<meta property="og:image:height" content="1788">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #efe9dd;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    user-select: none; -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* 사진 비율(890:1788)을 유지하며 화면을 꽉 채움 */
+  .stage {
+    position: fixed;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    /* dvh 미지원 브라우저용 fallback */
+    width: max(100vw, calc(100vh * 890 / 1788));
+    height: max(100vh, calc(100vw * 1788 / 890));
+    /* dvh 지원 브라우저 */
+    width: max(100vw, calc(100dvh * 890 / 1788));
+    height: max(100dvh, calc(100vw * 1788 / 890));
+  }
+  .stage > img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: fill;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* 바늘: 회전축(사진 기준 51.074%, 44.903%) = 요소의 하단 중앙, 위쪽으로 뻗음 */
+  .hand {
+    position: absolute;
+    left: 51.074%;
+    bottom: 55.097%;              /* = 100% - 44.903% */
+    width: var(--w);
+    height: var(--h);             /* 사진 너비 기준 길이를 사진 높이 % 로 환산 */
+    margin-left: calc(var(--w) / -2);  /* 가로 중앙 정렬 */
+    transform-origin: 50% 100%;
+    will-change: transform;
+    pointer-events: none;
+  }
+  .hand svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+  /* 길이: 시침 14.9%, 분침 23.75%, 초침 22.5% (사진 너비 기준 / 890:1788 비율 환산) */
+  .hour   { --w: 1.25%; --h: 7.4167%;  filter: drop-shadow(0 0 0.7px rgba(84,56,10,.85)) drop-shadow(1px 2px 2.5px rgba(0,0,0,.40)); }
+  .minute { --w: 1.25%; --h: 11.8219%; filter: drop-shadow(0 0 0.7px rgba(84,56,10,.85)) drop-shadow(1px 2px 2.5px rgba(0,0,0,.38)); }
+  .second { --w: 0.28%; --h: 11.1997%; filter: drop-shadow(0 0 0.5px rgba(84,56,10,.8)) drop-shadow(0.5px 1px 1.5px rgba(0,0,0,.30)); }
+
+  /* 중앙 핀 (지름 = 사진 너비의 4.2%) */
+  .pin {
+    position: absolute;
+    left: 51.074%; top: 44.903%;
+    width: 4.2%;
+    height: calc(4.2% * 0.497764);   /* 890/1788 */
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff1c9 0%, #e6c36e 35%, #b88a35 70%, #6e4a14 100%);
+    box-shadow: 1px 2px 4px rgba(0,0,0,.5), inset 0 0 2px rgba(255,240,200,.6);
+    pointer-events: none;
+  }
+  .pin::after {
+    content: ""; position: absolute;
+    left: 50%; top: 50%;
+    width: 30%; height: 30%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fffbe8 0%, #f0d489 40%, #9a6d22 100%);
+    box-shadow: inset 0 0 1px rgba(0,0,0,.4);
+  }
+
+  /* 하단 디지털 오버레이 */
+  .overlay {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    padding: 90px 16px calc(28px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    background: linear-gradient(to top, rgba(10,6,2,.78) 0%, rgba(10,6,2,.45) 55%, rgba(10,6,2,0) 100%);
+    color: #e9c877;
+    text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 0 14px rgba(0,0,0,.45);
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .5s ease, transform .5s ease;
+    pointer-events: none;
+  }
+  .overlay.show { opacity: 1; transform: translateY(0); }
+  .time {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 64px; line-height: 1;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: 2px;
+  }
+  .date {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 15px; letter-spacing: 1.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .brand {
+    font-family: 'Bodoni Moda', serif;
+    font-size: 10px; letter-spacing: 5px;
+    opacity: .8; margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <img src="watch-bg.png" alt="" draggable="false">
+
+    <!-- 시침: 리프(dagger)형 -->
+    <div class="hand hour" id="hour">
+      <svg viewBox="0 0 100 400" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="gH" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#7d5518"/>
+            <stop offset="0.18" stop-color="#f6e0a6"/>
+            <stop offset="0.34" stop-color="#fffbe8"/>
+            <stop offset="0.62" stop-color="#e2b95f"/>
+            <stop offset="1" stop-color="#8a5f1e"/>
+          </linearGradient>
+        </defs>
+        <path d="M50 4 C70 10 86 30 88 110 C89 240 81 360 73 400 L27 400 C19 360 11 240 12 110 C14 30 30 10 50 4 Z" fill="url(#gH)"/>
+        <line x1="44" y1="30" x2="44" y2="392" stroke="#fff8dc" stroke-opacity=".45" stroke-width="7"/>
+      </svg>
+    </div>
+
+    <!-- 분침 -->
+    <div class="hand minute" id="minute">
+      <svg viewBox="0 0 100 640" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="gM" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#7d5518"/>
+            <stop offset="0.18" stop-color="#f6e0a6"/>
+            <stop offset="0.34" stop-color="#fffbe8"/>
+            <stop offset="0.62" stop-color="#e2b95f"/>
+            <stop offset="1" stop-color="#8a5f1e"/>
+          </linearGradient>
+        </defs>
+        <path d="M50 4 C72 12 88 34 89 140 C90 300 80 490 71 640 L29 640 C20 490 10 300 11 140 C12 34 28 12 50 4 Z" fill="url(#gM)"/>
+        <line x1="44" y1="30" x2="44" y2="634" stroke="#fff8dc" stroke-opacity=".45" stroke-width="6"/>
+      </svg>
+    </div>
+
+    <!-- 초침: 가늘고 뾰족 -->
+    <div class="hand second" id="second">
+      <svg viewBox="0 0 10 100" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="gS" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="#8a5f1c"/>
+            <stop offset="0.35" stop-color="#ffeeb8"/>
+            <stop offset="0.6" stop-color="#d9ac4e"/>
+            <stop offset="1" stop-color="#8a5f1c"/>
+          </linearGradient>
+        </defs>
+        <path d="M5 0 L9 100 L1 100 Z" fill="url(#gS)"/>
+      </svg>
+    </div>
+
+    <div class="pin"></div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="time" id="time">00:00</div>
+    <div class="date" id="date">0000.00.00 요일</div>
+    <div class="brand">PIAGET · GENÈVE</div>
+  </div>
+
+<script>
+  var hourEl = document.getElementById('hour');
+  var minEl = document.getElementById('minute');
+  var secEl = document.getElementById('second');
+  var timeEl = document.getElementById('time');
+  var dateEl = document.getElementById('date');
+  var overlay = document.getElementById('overlay');
+
+  // Asia/Seoul 기준 시각 추출
+  var fmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Seoul', hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', weekday: 'long'
+  });
+  var weekdayKo = { Monday:'월요일', Tuesday:'화요일', Wednesday:'수요일', Thursday:'목요일', Friday:'금요일', Saturday:'토요일', Sunday:'일요일' };
+
+  function seoulParts(ms) {
+    var o = {};
+    fmt.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; });
+    return o;
+  }
+
+  var lastMinuteKey = '';
+
+  function tick() {
+    var now = Date.now();
+    var p = seoulParts(now);
+    var h = parseInt(p.hour, 10) % 12;
+    var m = parseInt(p.minute, 10);
+    var s = parseInt(p.second, 10) + (now % 1000) / 1000; // 초침 스윕용 소수 초
+
+    var hDeg = (h + m / 60 + s / 3600) * 30;
+    var mDeg = (m + s / 60) * 6;
+    var sDeg = s * 6;
+
+    hourEl.style.transform = 'rotate(' + hDeg + 'deg)';
+    minEl.style.transform = 'rotate(' + mDeg + 'deg)';
+    secEl.style.transform = 'rotate(' + sDeg + 'deg)';
+
+    // 디지털 표시는 분이 바뀔 때만 갱신
+    var key = p.year + p.month + p.day + p.hour + p.minute;
+    if (key !== lastMinuteKey) {
+      lastMinuteKey = key;
+      timeEl.textContent = p.hour + ':' + p.minute;
+      dateEl.textContent = p.year + '.' + p.month + '.' + p.day + ' ' + (weekdayKo[p.weekday] || '');
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  // 화면 탭 → 오버레이 토글
+  document.addEventListener('click', function () {
+    overlay.classList.toggle('show');
+  });
+</script>
+</body>
+</html>
