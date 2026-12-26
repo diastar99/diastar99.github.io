@@ -1,0 +1,21 @@
+{
+  "name": "SX900 미디 스튜디오",
+  "short_name": "SX900 미디",
+  "description": "내 .mid·.lrc를 불러와 색소폰 키 이조(원키·알토 E♭·테너 B♭)·간이 악보·노래방 가사·글씨 3단계·스킨 5종으로 반주하는 SX900 미디 스튜디오 웹(PWA) — 브라보 뮤직 스튜디오",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#1B120B",
+  "theme_color": "#1B120B",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

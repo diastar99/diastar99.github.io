@@ -1,0 +1,21 @@
+{
+  "name": "올겐 플레이어",
+  "short_name": "올겐 플레이어",
+  "description": "내 MP3·WAV·M4A와 .lrc 가사를 불러와 노래방식 가사 와이프로 듣는 올겐 플레이어 웹(PWA) — 브라보 뮤직 스튜디오",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#1B120B",
+  "theme_color": "#1B120B",
+  "categories": ["music", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

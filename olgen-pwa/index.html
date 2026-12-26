@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko" data-skin="classic" data-pattern="wood">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>올겐 플레이어 — 내 MP3·LRC 노래방 가사 플레이어</title>
+<meta name="description" content="아이폰 홈 화면에 추가해 전체화면 앱처럼 쓰는 올겐 플레이어 PWA. 내 MP3·WAV·M4A와 .lrc 가사를 불러와 노래방식 가사 와이프·스킨 5종·랜덤 재생·음량 부스트로 듣습니다.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="올겐 플레이어">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#1B120B" id="themeColor">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">♪</span>
+      <div class="brand-text">
+        <h1>올겐 플레이어</h1>
+        <p id="skinName">클래식 우드</p>
+      </div>
+    </div>
+    <button id="btnSkin" class="chip chip-btn" type="button" aria-haspopup="dialog">🎨 스킨</button>
+  </header>
+
+  <main class="stage">
+    <section class="deck" aria-label="플레이어">
+      <div class="lcd">
+        <div class="lcd-top">
+          <span class="lcd-tag" id="lcdTag">창작 샘플</span>
+          <span class="lcd-time" id="timeText">0:00 / 0:00</span>
+        </div>
+        <div class="lcd-title" id="nowTitle">곡을 골라 주세요</div>
+        <div class="lcd-sub" id="nowSub">아래 “＋ 음악 불러오기”로 내 MP3를 넣어요</div>
+        <div class="vu" id="vu" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <input id="seek" class="seek" type="range" min="0" max="1000" step="1" value="0" aria-label="재생 위치">
+        <div class="state-row">
+          <span class="state" id="stKey">키 0</span>
+          <span class="state" id="stSpeed">속도 1.00×</span>
+          <span class="state" id="stVol">음량 100%</span>
+          <span class="state" id="stSync">싱크 0.0s</span>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="btnPrev" class="tbtn" type="button" aria-label="이전 곡">⏮</button>
+        <button id="btnPlay" class="play" type="button" aria-label="재생">▶</button>
+        <button id="btnNext" class="tbtn" type="button" aria-label="다음 곡">⏭</button>
+        <button id="btnShuffle" class="tbtn shuffle" type="button" aria-pressed="false">🔀 <span>랜덤 OFF</span></button>
+      </div>
+    </section>
+
+    <section class="lyrics-box" aria-label="가사">
+      <div class="lyrics-head">
+        <span id="lyricLabel">🎤 노래방 가사</span>
+        <span class="lyrics-note" id="lyricNote"></span>
+      </div>
+      <div id="lyrics" class="lyrics">
+        <p class="lyrics-empty">곡을 재생하면 가사가 여기에 나와요.</p>
+      </div>
+    </section>
+  </main>
+
+  <section class="controls">
+    <div class="panel">
+      <div class="row-between">
+        <label for="vol">🔊 음량 · 부스트</label>
+        <output id="volOut" for="vol">100%</output>
+      </div>
+      <input id="vol" class="slider" type="range" min="0" max="200" step="5" value="100">
+      <p class="hint">아이폰 측면 볼륨 버튼은 기기 음량이에요. 이 슬라이더는 앱 내부 음량으로, 100%가 원래 크기이고 최대 200%까지 키워요(지나치게 키우면 소리가 찢어질 수 있어요).</p>
+    </div>
+
+    <div class="panel two">
+      <div class="half">
+        <div class="row-between">
+          <label>🎯 가사 싱크</label>
+          <output id="syncOut">0.0s</output>
+        </div>
+        <div class="btnrow">
+          <button id="syncMinus" type="button">−0.5s</button>
+          <button id="syncZero" type="button" class="reset">0</button>
+          <button id="syncPlus" type="button">+0.5s</button>
+        </div>
+        <p class="hint">＋는 가사가 조금 늦게, −는 조금 빠르게. 타임스탬프(LRC) 가사에서만 움직여요.</p>
+      </div>
+      <div class="half">
+        <div class="row-between">
+          <label>🎹 키(피치)</label>
+          <output id="keyOut">원키</output>
+        </div>
+        <div class="btnrow">
+          <button id="keyMinus" type="button" aria-label="반음 내리기">♭ −</button>
+          <button id="keyZero" type="button" class="reset">원키</button>
+          <button id="keyPlus" type="button" aria-label="반음 올리기">♯ +</button>
+        </div>
+        <div class="row-between mt">
+          <label for="speed">⏩ 속도</label>
+          <output id="speedOut" for="speed">1.00×</output>
+        </div>
+        <input id="speed" class="slider" type="range" min="50" max="150" step="5" value="100">
+        <p class="hint">키는 ±6반음까지예요. 키를 바꾸면 재생속도 방식으로 피치를 올리기 때문에 속도도 함께 변하고, 원키일 때만 속도와 피치를 따로 조절할 수 있어요.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="row-between wrap">
+        <label>📂 재생목록 <span class="count" id="plCount"></span></label>
+        <div class="btnrow">
+          <button id="btnAddAudio" class="primary" type="button">＋ 음악 불러오기</button>
+          <button id="btnAddLyrics" type="button">＋ 가사 (.lrc/.txt)</button>
+        </div>
+      </div>
+      <ul id="playlist" class="playlist" aria-label="재생목록"></ul>
+      <p class="hint">음악 파일은 이 아이폰 안에서만 읽어요 — 어디에도 올라가지 않아요. 목록과 설정은 이 브라우저(IndexedDB)에 남고, 앱을 다시 열면 곡을 한 번 더 골라 주면 돼요.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    브라보 뮤직 스튜디오 · 올겐 플레이어 웹(PWA) · 상업 음원과 가사는 넣지 않았어요. 내 MP3·LRC를 직접 불러와 쓰는 앱입니다.
+  </footer>
+</div>
+
+<!-- 스킨 선택 시트 -->
+<div id="skinSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="skinSheetTitle" hidden>
+  <div class="sheet-backdrop" data-close="1"></div>
+  <div class="sheet-card">
+    <div class="sheet-head">
+      <h2 id="skinSheetTitle">🎨 스킨 선택</h2>
+      <button id="skinClose" class="chip chip-btn" type="button">닫기</button>
+    </div>
+    <ul id="skinList" class="skin-list"></ul>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<input type="file" id="fileAudio" accept=".mp3,.wav,.m4a,.aac,.flac,audio/*" multiple hidden>
+<input type="file" id="fileLyrics" accept=".lrc,.txt,text/plain" multiple hidden>
+
+<script src="themes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
