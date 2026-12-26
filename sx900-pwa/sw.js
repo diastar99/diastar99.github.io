@@ -1,5 +1,5 @@
 /* SX900 미디 스튜디오 PWA — 오프라인 셸 서비스 워커 (같은 출처 파일만 캐시) */
-const CACHE = 'sx900-pwa-v1.0.0';
+const CACHE = 'sx900-pwa-v1.0.1';
 const SHELL = [
   './',
   './index.html',

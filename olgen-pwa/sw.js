@@ -1,5 +1,5 @@
 /* 올겐 플레이어 PWA — 오프라인 셸 서비스 워커 (같은 출처 파일만 캐시) */
-const CACHE = 'olgen-pwa-v1.0.0';
+const CACHE = 'olgen-pwa-v1.0.1';
 const SHELL = [
   './',
   './index.html',
@@ -41,10 +41,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  if (req.headers.get('range')) {
-    // 오디오 조각 요청은 그대로 네트워크(또는 브라우저 캐시)로
-    return;
-  }
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });
